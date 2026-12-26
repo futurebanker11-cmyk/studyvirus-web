@@ -22,6 +22,8 @@ export const DELETE_ACCOUNT_APPS: DeleteAccountApp[] = [
   { slug: "ibps-po", title: "IBPS PO Mock Test 2026", pkg: "com.bankprep.ibpspo" },
   { slug: "ibps-rrb-clerk", title: "IBPS RRB Clerk Mock Test 2026", pkg: "com.bankprep.ibpsrrbclerk" },
   { slug: "ibps-rrb-po", title: "IBPS RRB PO Mock Test 2026", pkg: "com.bankprep.ibpsrrbpo" },
+  { slug: "sbi-clerk", title: "SBI Clerk Mock Test 2026", pkg: "com.bankprep.sbiclerk" },
+  { slug: "sbi-po", title: "SBI PO Mock Test 2026", pkg: "com.bankprep.sbipo" },
   { slug: "jpsc", title: "JPSC Mock Test 2027: GK Quiz", pkg: "com.gkpk.jpsc" },
   { slug: "mptet", title: "MPTET Varg 3 Samvida Shikshak", pkg: "com.gkpk.mptet" },
   { slug: "rrb-ntpc-group-d", title: "RRB NTPC Group D GK 2027", pkg: "gk.gkquestionanswerinhindi.currentaffairs" },
