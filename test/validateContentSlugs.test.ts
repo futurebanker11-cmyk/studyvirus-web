@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chapterSlug, resolveChapterSlug, aptitudeChapterSlug } from "../src/lib/content/slugs";
+import { chapterSlug, chapterSlugs, resolveChapterSlug, aptitudeChapterSlug } from "../src/lib/content/slugs";
 import { typeSlug, type AptType } from "../src/lib/content/aptitude";
 import { PAID_PREFIXES, PRO_PREFIXES } from "../src/lib/content/keys";
-import { chapterSlug as scriptChapterSlug, resolveChapterSlug as scriptResolveChapterSlug, typeSlug as scriptTypeSlug, aptitudeChapterSlug as scriptAptitudeChapterSlug, PAID_PREFIXES as scriptPaidPrefixes, PRO_PREFIXES as scriptProPrefixes, assertFreeTarget } from "../scripts/validate-content.mjs";
+import { chapterSlug as scriptChapterSlug, chapterSlugs as scriptChapterSlugs, resolveChapterSlug as scriptResolveChapterSlug, typeSlug as scriptTypeSlug, aptitudeChapterSlug as scriptAptitudeChapterSlug, PAID_PREFIXES as scriptPaidPrefixes, PRO_PREFIXES as scriptProPrefixes, assertFreeTarget } from "../scripts/validate-content.mjs";
 
 // scripts/validate-content.mjs must not import the TypeScript build (that
 // boundary is deliberate), so it carries its own copies of chapterSlug and
@@ -45,6 +45,16 @@ test("the shared fixture exercises every branch of resolveChapterSlug", () => {
     "chapter-3", "chapter-7", "chapter-11", "chapter-5",
     "spaced-name", "chapter-12",
   ]);
+});
+
+test("a repeated chapter name gets its own slug, the same in both copies", () => {
+  const chs = [
+    { en: "Decision Making & Problem Solving", file: "2-Decision Making.json" },
+    { en: "Syllogism", file: "3-Syllogism.json" },
+    { en: "Decision Making & Problem Solving", file: "10-Decision Making Situations.json" },
+  ];
+  assert.deepEqual(chapterSlugs(chs), ["decision-making-problem-solving", "syllogism", "decision-making-problem-solving-10"]);
+  assert.deepEqual(scriptChapterSlugs(chs), chapterSlugs(chs));
 });
 
 // Same contract for aptitude type slugs: the validator decides which type

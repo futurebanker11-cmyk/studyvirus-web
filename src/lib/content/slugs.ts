@@ -35,6 +35,22 @@ export function resolveChapterSlug(chapterEn: string, file: string, position: nu
   return `chapter-${m ? parseInt(m[1], 10) : position}`;
 }
 
+// Slugs for a whole topic, in manifest order. Two chapters can share a name
+// (CSAT Comprehension has "Decision Making & Problem Solving" as files 2 and
+// 10): the first keeps the plain slug and each later one gets its file's
+// leading number (else its position) appended, so both have their own URL.
+// scripts/validate-content.mjs mirrors this and still asserts uniqueness.
+export function chapterSlugs(chapters: ReadonlyArray<{ en: string; file: string }>): string[] {
+  const seen = new Set<string>();
+  return chapters.map((c, i) => {
+    const slug = resolveChapterSlug(c.en, c.file, i + 1);
+    const m = /^(\d+)/.exec(c.file);
+    const out = seen.has(slug) ? `${slug}-${m ? parseInt(m[1], 10) : i + 1}` : slug;
+    seen.add(out);
+    return out;
+  });
+}
+
 export function dashed(id: string): string {
   return id.replace(/_/g, "-");
 }

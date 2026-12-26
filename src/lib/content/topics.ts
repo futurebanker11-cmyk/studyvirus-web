@@ -5,7 +5,7 @@
 import { getJson } from "./loader";
 import { keys } from "./keys";
 import { hasKey, counts } from "./index";
-import { topicSlug, resolveChapterSlug } from "./slugs";
+import { topicSlug, chapterSlugs } from "./slugs";
 import { setCount } from "./sets";
 
 export interface ManifestChapter { file: string; en: string; hi: string }
@@ -36,6 +36,7 @@ export async function loadTopics(): Promise<ManifestTopic[]> {
 export function chaptersOf(topic: ManifestTopic): ChapterInfo[] {
   const out: ChapterInfo[] = [];
   const chapters = topic.chapters || [];
+  const slugs = chapterSlugs(chapters);
   for (let i = 0; i < chapters.length; i++) {
     const chapter = chapters[i];
     const key = keys.chapterFile(topic.folder, chapter.file);
@@ -47,7 +48,7 @@ export function chaptersOf(topic: ManifestTopic): ChapterInfo[] {
     // than holes only so the array types as `object[]` for setCount.
     out.push({
       topic, chapter, key,
-      slug: resolveChapterSlug(chapter.en, chapter.file, i + 1),
+      slug: slugs[i],
       enCount: c[0], hiCount: c[1],
       sets: setCount(Array.from({ length: c[0] }, () => ({}))),
     });

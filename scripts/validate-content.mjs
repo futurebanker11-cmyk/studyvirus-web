@@ -103,6 +103,18 @@ const normKey = (key) => key.split("/").filter((s) => s !== ".").join("/");
 // Both slug helpers mirror src/lib/content/slugs.ts and are exported so
 // test/validateContentSlugs.test.ts can fail the build if the pair drifts.
 export const chapterSlug = (s) => s.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-").replace(/-+/g, "-");
+// Mirrors chapterSlugs in src/lib/content/slugs.ts: a repeated chapter name
+// gets its file's leading number (else its position) appended.
+export const chapterSlugs = (chapters) => {
+  const seen = new Set();
+  return chapters.map((c, i) => {
+    const slug = resolveChapterSlug(c.en, c.file, i + 1);
+    const m = /^(\d+)/.exec(c.file);
+    const out = seen.has(slug) ? `${slug}-${m ? parseInt(m[1], 10) : i + 1}` : slug;
+    seen.add(out);
+    return out;
+  });
+};
 // Mirrors resolveChapterSlug in src/lib/content/slugs.ts: a name that strips to
 // nothing (Devanagari chapters in general_hindi) slugs as chapter-N from the
 // file's leading number, else from the chapter's 1-based position.
@@ -184,9 +196,9 @@ async function collect() {
   assertUnique("topic key", topics.map((t) => t.key));
   for (const t of topics) {
     if (t.screen === "CurrentAffairs") continue;
-    // The site routes chapters by resolveChapterSlug, so a collision here would
+    // The site routes chapters by chapterSlugs, so a collision here would
     // be two chapters on one URL: a hard failure like every other assertion.
-    assertUnique(`topic ${t.key} chapter slug`, (t.chapters || []).map((c, i) => resolveChapterSlug(c.en, c.file, i + 1)));
+    assertUnique(`topic ${t.key} chapter slug`, chapterSlugs(t.chapters || []));
     const section = ENGLISH_KEYS.has(t.key) ? "english" : "topic";
     for (const c of t.chapters || []) targets.push({ key: `gk/${t.folder}/${c.file}`, kind: "bilingual", section, meta: { hidden: !!t.hiddenFromList } });
   }
